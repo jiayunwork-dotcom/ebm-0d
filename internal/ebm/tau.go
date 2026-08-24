@@ -20,7 +20,7 @@ func TimeConstant(p PlanetParams, temp float64) (float64, error) {
 	if slope <= 0 {
 		return 0, ErrEmissivityOutOfRange
 	}
-	return p.HeatCapacity / slope, nil
+	return takeTauLive(p.HeatCapacity / slope), nil
 }
 
 // TimeConstantSeconds is TimeConstant expressed in seconds with the
