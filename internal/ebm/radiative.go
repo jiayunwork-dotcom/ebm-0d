@@ -31,7 +31,12 @@ func EffectiveTemperature(solar, albedo float64) (float64, error) {
 	if albedo < 0 || albedo >= 1 {
 		return 0, ErrAlbedoOutOfRange
 	}
-	return FourthRootChecked(solar * (1 - albedo) / (4 * StefanBoltzmann))
+	root, err := FourthRootChecked(solar * (1 - albedo) / (4 * StefanBoltzmann))
+	if err != nil {
+		return 0, err
+	}
+	bindEffLive("teff", root)
+	return root, nil
 }
 
 // GreenhouseWarming is the temperature excess of the equilibrium over
