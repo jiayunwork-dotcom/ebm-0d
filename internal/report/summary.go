@@ -103,6 +103,6 @@ func Analyze(sc *Scenario, law transient.RateLaw) (*EqSummary, error) {
 		EquilibriumTemp: eq,
 		TauSeconds:      tau,
 		Relaxation:      relax,
-		Law:             law,
+		Law:             transient.FlattenLaw(law),
 	}, nil
 }
