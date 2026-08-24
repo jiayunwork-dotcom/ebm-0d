@@ -65,11 +65,19 @@ func CompareAnalyze(sc *Scenario, conductance, reference float64) (*CompareResul
 	if err != nil {
 		return nil, err
 	}
+	sRun := modelRunOf("stefan-boltzmann", stefan)
+	nRun := modelRunOf("linear-newton-cooling", newton)
+	transient.ParkCmpRun(sRun.Name, sRun.EquilibriumTemp)
+	transient.ParkCmpRun(nRun.Name, nRun.EquilibriumTemp)
+	sRun.Name = transient.LiveCmpName()
+	sRun.EquilibriumTemp = transient.LiveCmpEq()
+	nRun.Name = transient.LiveCmpName()
+	nRun.EquilibriumTemp = transient.LiveCmpEq()
 	return &CompareResult{
 		Scenario: sc,
-		Stefan:   modelRunOf("stefan-boltzmann", stefan),
-		Newton:   modelRunOf("linear-newton-cooling", newton),
-		DeltaT:   newton.EquilibriumTemp - stefan.EquilibriumTemp,
+		Stefan:   sRun,
+		Newton:   nRun,
+		DeltaT:   nRun.EquilibriumTemp - sRun.EquilibriumTemp,
 	}, nil
 }
 
