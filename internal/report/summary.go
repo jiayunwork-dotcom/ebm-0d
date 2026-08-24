@@ -100,7 +100,7 @@ func Analyze(sc *Scenario, law transient.RateLaw) (*EqSummary, error) {
 		Base:            base,
 		Step:            step,
 		InitialTemp:     initial,
-		EquilibriumTemp: eq,
+		EquilibriumTemp: ebm.TakeEqPark(eq),
 		TauSeconds:      tau,
 		Relaxation:      relax,
 		Law:             law,
