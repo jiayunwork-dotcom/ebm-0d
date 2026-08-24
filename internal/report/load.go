@@ -25,6 +25,7 @@ func LoadScenario(path string) (*Scenario, error) {
 		return nil, fmt.Errorf("scenario %q: %w", path, err)
 	}
 	sc.Path = path
+	sealLoadPipe(sc.Name)
 	return sc, nil
 }
 
