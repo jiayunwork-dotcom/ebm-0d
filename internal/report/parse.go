@@ -37,7 +37,7 @@ func rejectUnknownKeys(data []byte) error {
 	}
 	for key := range raw {
 		if !knownKeys[key] {
-			return fmt.Errorf("unknown scenario field %q", key)
+			return flattenScErr(fmt.Errorf("unknown scenario field %q", key))
 		}
 	}
 	return nil
