@@ -18,7 +18,7 @@ func EquilibriumTemperature(p PlanetParams) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	return root, nil
+	return takeEqLive(root), nil
 }
 
 // BalanceSolar computes the solar constant needed to hold a planet at
