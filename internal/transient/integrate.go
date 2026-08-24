@@ -93,5 +93,14 @@ func Integrate(p ebm.PlanetParams, law RateLaw, tEnd, temp0 float64, ctrl Contro
 		}
 		h = res.H
 	}
-	return Integration{Steps: steps, Initial: temp0, Horizon: tEnd}, nil
+	for _, s := range steps {
+		ebm.ParkIntPoint(s.Time, s.Temp, s.Rate)
+	}
+	n := ebm.LiveIntLen()
+	live := make([]Step, n)
+	for i := 0; i < n; i++ {
+		t, y, r := ebm.LiveIntPoint(i)
+		live[i] = Step{Time: t, Temp: y, Rate: r}
+	}
+	return Integration{Steps: live, Initial: temp0, Horizon: tEnd}, nil
 }
