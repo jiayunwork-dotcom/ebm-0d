@@ -13,7 +13,9 @@ func FeedbackParameter(p PlanetParams, temp float64) (float64, error) {
 	if p.Emissivity <= 0 || p.Emissivity > 1 {
 		return 0, ErrEmissivityOutOfRange
 	}
-	return LinearisedEmission(p.Emissivity, temp), nil
+	v := LinearisedEmission(p.Emissivity, temp)
+	bindFbLive("lambda", v)
+	return v, nil
 }
 
 // EffectiveTemperature is the balance temperature of a perfectly
