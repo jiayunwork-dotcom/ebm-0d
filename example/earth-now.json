@@ -1,0 +1,9 @@
+{
+  "name": "earth-now",
+  "solar_base": 1361.0,
+  "solar_step": 1375.0,
+  "albedo": 0.3,
+  "emissivity": 0.61,
+  "heat_capacity": 1.05e8,
+  "years": 20
+}
