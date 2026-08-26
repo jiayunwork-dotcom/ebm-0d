@@ -1,0 +1,56 @@
+package transient
+
+import (
+	"math"
+	"testing"
+)
+
+func TestRK4MatchesExactExponential(t *testing.T) {
+	f := func(_, y float64) float64 { return y }
+	got := RK4Step(f, 0, 1, 0.1)
+	want := math.Exp(0.1)
+	if math.Abs(got-want) > 1e-6 {
+		t.Errorf("RK4 step = %v, want %v", got, want)
+	}
+}
+
+func TestRK4CoefficientsWeighting(t *testing.T) {
+	f := func(_, y float64) float64 { return y * y }
+	k := RK4Coefficients(f, 0, 1, 0.1)
+	got := 1 + 0.1*(k[0]+2*k[1]+2*k[2]+k[3])/6
+	if got != RK4Step(f, 0, 1, 0.1) {
+		t.Error("coefficient weighting disagrees with RK4Step")
+	}
+}
+
+func TestAdaptiveStepRejectsOversized(t *testing.T) {
+	f := func(_, y float64) float64 { return y }
+	if res := AdaptiveStep(f, 0, 1, 1e6, 1e-6); res.Accepted {
+		t.Errorf("oversized step on exponential must be rejected, err=%v", res.Err)
+	}
+	if res := AdaptiveStep(f, 0, 1, 1e-9, 1e-6); !res.Accepted {
+		t.Errorf("tiny step on exponential must be accepted, err=%v", res.Err)
+	}
+}
+
+func TestBoundedStepRespectsCap(t *testing.T) {
+	f := func(_, y float64) float64 { return 0 }
+	res := BoundedStep(f, 0, 100, 100, 10, 1e-6)
+	if res.H > 10+1e-12 {
+		t.Errorf("step %v exceeded cap 10", res.H)
+	}
+	if res.Accepted && res.Y != 100 {
+		t.Errorf("zero rate step must leave y unchanged, got %v", res.Y)
+	}
+}
+
+func TestControlValidation(t *testing.T) {
+	if err := DefaultControl().Validate(); err != nil {
+		t.Fatalf("default control rejected: %v", err)
+	}
+	bad := DefaultControl()
+	bad.MinStep = bad.MaxStep + 1
+	if err := bad.Validate(); err == nil {
+		t.Error("min step above max step must be rejected")
+	}
+}
